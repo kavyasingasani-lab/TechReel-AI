@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechReel AI — Turn your scroll into your next skill</title>
+  <meta name="description" content="TechReel AI turns student short-form video scrolling into personalized technology learning, project building, and career discovery.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient background glow & starfield particles -->
+  <div class="bg-universe-container" aria-hidden="true">
+    <canvas id="starfieldCanvas"></canvas>
+    <div class="glow-nebula nebula-1"></div>
+    <div class="glow-nebula nebula-2"></div>
+    <div class="glow-nebula nebula-3"></div>
+  </div>
+
+  <!-- Minimal Floating Desktop Navigation -->
+  <header class="floating-header" id="main-header">
+    <div class="floating-nav-container">
+      <div class="brand-group">
+        <a href="#constellation" class="brand-link" onclick="switchMainTab('constellation')">
+          <div class="brand-core-symbol">
+            <div class="core-dot"></div>
+            <div class="core-orbit"></div>
+          </div>
+          <span class="brand-title">TechReel<span class="brand-ai">AI</span></span>
+        </a>
+        <div class="demo-mode-pill" title="AI Discovery System running on real-time behavioral telemetry">
+          <span class="pulse-beacon"></span>
+          <span>Discovery Engine v2.5</span>
+        </div>
+      </div>
+
+      <!-- Center Nav Links -->
+      <nav class="pill-nav-links" aria-label="Main Views">
+        <button class="pill-link active" data-tab="constellation" onclick="switchMainTab('constellation')">
+          <span>✨ Universe</span>
+        </button>
+        <button class="pill-link" data-tab="feed" onclick="switchMainTab('feed')">
+          <span>🎬 Cinematic Feed</span>
+        </button>
+        <button class="pill-link" data-tab="dna" onclick="switchMainTab('dna')">
+          <span>🧬 Tech DNA & Evolution</span>
+        </button>
+        <button class="pill-link" data-tab="build" onclick="switchMainTab('build')">
+          <span>🛠️ What To Build</span>
+        </button>
+        <button class="pill-link" data-tab="career" onclick="switchMainTab('career')">
+          <span>🚀 Career Discovery</span>
+        </button>
+        <button class="pill-link" data-tab="galaxy" onclick="switchMainTab('galaxy')">
+          <span>🪐 Galaxy Search</span>
+        </button>
+      </nav>
+
+      <!-- Nav Action Area -->
+      <div class="header-action-group">
+        <button class="sim-scrolls-btn glow-cta" id="btn-simulate-scrolls" title="Simulate your next 10 video scrolls to watch your interest constellation evolve" onclick="triggerSimulateScrolls()">
+          <span class="btn-sparkle">⚡</span>
+          <span>Simulate Next 10 Scrolls</span>
+        </button>
+
+        <button class="reset-demo-btn" id="btn-reset-demo" title="Reset telemetry and interest profile back to baseline state" onclick="triggerResetDemo()">
+          <span>↺ Reset Demo</span>
+        </button>
+
+        <button class="icon-hud-btn" id="btn-ai-memory-toggle" title="What your feed learned about you" onclick="openAIMemoryDrawer()">
+          <span class="hud-icon">🧠</span>
+          <span class="hud-badge-dot"></span>
+        </button>
+
+        <div class="user-beacon" title="Learner Identity: Curious Builder" onclick="switchMainTab('dna')">
+          <div class="beacon-inner">YOU</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Viewports -->
+  <main class="universe-viewport" id="universe-root">
+
+    <!-- ==========================================================================
+         VIEW 1: THE LIVING INTEREST CONSTELLATION & HERO
+         ========================================================================== -->
+    <section class="universe-panel active" id="view-constellation" aria-label="Interest Constellation">
+      <div class="constellation-hero-banner">
+        <div class="hero-chip-badge">
+          <span class="chip-spark">✦</span>
+          <span>INTEREST CONSTELLATION ACTIVE</span>
+        </div>
+        <h1 class="hero-main-title">
+          Your scroll knows what you could <span class="gradient-glow-text">build next.</span>
+        </h1>
+        <p class="hero-sub-statement">
+          Don't stop scrolling. Start discovering. We transform your implicit viewing signals into a personalized pathway: 
+          <strong>Content → Interests → Skills → Careers → Projects</strong>.
+        </p>
+
+        <div class="hero-action-row">
+          <button class="primary-hero-btn glow-cta" onclick="switchMainTab('dna')">
+            <span>Reveal My Tech DNA & Evolution</span>
+            <span class="arrow-symbol">→</span>
+          </button>
+          <button class="secondary-hero-btn" onclick="switchMainTab('feed')">
+            <span class="play-symbol">▶</span>
+            <span>Enter My Feed</span>
+          </button>
+          <button class="ghost-hero-btn" onclick="triggerSimulateScrolls()">
+            <span>⚡ Simulate 10 Scrolls</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Living Interactive Constellation Canvas Area -->
+      <div class="constellation-stage-wrapper">
+        <div class="constellation-stage" id="constellation-container">
+          <canvas id="constellationCanvas" width="1200" height="680" aria-label="Interactive technology interest network"></canvas>
+          
+          <!-- Floating Center "YOU" Node Glow Overlay -->
+          <div class="you-node-overlay" id="you-center-node" onclick="showNodeInspector('YOU')">
+            <div class="you-pulse-halo"></div>
+            <div class="you-core-sphere">
+              <span class="you-text">YOU</span>
+              <span class="you-sub-pct" id="you-active-curiosity">94% Active</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Evidence-Based Node Inspector Floating Card -->
+        <div class="node-inspector-card glass-hud" id="node-inspector-card" style="display: none;">
+          <div class="inspector-header">
+            <div class="inspector-title-wrap">
+              <span class="inspector-icon" id="inspector-node-icon">🤖</span>
+              <div>
+                <h3 id="inspector-node-name">Applied AI</h3>
+                <span class="inspector-level" id="inspector-node-cluster">Applied Intelligence Cluster</span>
+              </div>
+            </div>
+            <div class="inspector-score-pill" id="inspector-node-score">92% Interest</div>
+          </div>
+
+          <div class="inspector-body">
+            <!-- Mathematical Evidence Equation Box -->
+            <div class="evidence-equation-box" id="inspector-evidence-box">
+              <span class="evidence-title">✦ WHY WE INFERRED THIS (BEHAVIORAL EVIDENCE):</span>
+              <div class="equation-formula" id="inspector-equation-text">
+                6 AI Reels watched >85% + 3 developer workflows saved + 2 project demos replayed = <strong>92% Interest (Confidence: High)</strong>
+              </div>
+            </div>
+
+            <div class="connected-interests-section">
+              <span class="connected-label">Connected Graph Synapses:</span>
+              <div class="connected-tags-wrap" id="inspector-connected-tags">
+                <!-- Injected connected tags -->
+              </div>
+            </div>
+
+            <div class="inspector-actions">
+              <button class="inspector-cta-btn" id="btn-inspector-discover" onclick="discoverNodeReels()">
+                <span>Discover Reels in This Node</span>
+                <span>➔</span>
+              </button>
+              <button class="inspector-close-btn" onclick="closeNodeInspector()">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Constellation Telemetry HUD Bar -->
+        <div class="constellation-hud-bar">
+          <div class="hud-stat-item">
+            <span class="hud-label">Primary Gravity:</span>
+            <span class="hud-val highlight" id="hud-top-interest">Applied AI (92%)</span>
+          </div>
+          <div class="hud-stat-item">
+            <span class="hud-label">Inference Model:</span>
+            <span class="hud-val">Engagement ≠ Interest</span>
+          </div>
+          <div class="hud-stat-item">
+            <span class="hud-label">Confidence Rating:</span>
+            <span class="hud-val" id="hud-conf-val" style="color: #34d399;">High (88%)</span>
+          </div>
+          <div class="hud-stat-item">
+            <span class="hud-label">Emerging Velocity:</span>
+            <span class="hud-val growth" id="hud-emerging-val">+68% AI Agents</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scroll -> Skill Transformation Journey Section -->
+      <div class="scroll-to-skill-section">
+        <div class="section-badge-header">
+          <span class="section-mini-tag">ALGORITHMIC VALUE ENGINE</span>
+          <h2 class="section-title">The Scroll → Skill Transformation</h2>
+          <p class="section-sub">Here is how passive entertainment scrolling is systematically converted into high-leverage technical ability.</p>
+        </div>
+
+        <div class="transformation-pipeline-grid">
+          <div class="pipeline-step-card">
+            <div class="step-badge">STAGE 01</div>
+            <div class="step-icon">🎬</div>
+            <div class="step-num count-up" id="trans-reels-count">42</div>
+            <div class="step-title">Reels Watched</div>
+            <p class="step-desc">Micro-observations of your retention, replays, and bookmarks across short-form content.</p>
+            <div class="step-flow-arrow">➔</div>
+          </div>
+
+          <div class="pipeline-step-card">
+            <div class="step-badge">STAGE 02</div>
+            <div class="step-icon">💡</div>
+            <div class="step-num count-up" id="trans-concepts-count">18</div>
+            <div class="step-title">Concepts Discovered</div>
+            <p class="step-desc">Foundational principles like Vector Cosines, Circuit Breakers, and B-Tree Indexes.</p>
+            <div class="step-flow-arrow">➔</div>
+          </div>
+
+          <div class="pipeline-step-card">
+            <div class="step-badge">STAGE 03</div>
+            <div class="step-icon">🧭</div>
+            <div class="step-num count-up" id="trans-interests-count">7</div>
+            <div class="step-title">Interests Identified</div>
+            <p class="step-desc">Higher-order technology passions inferred from combined co-occurrence patterns.</p>
+            <div class="step-flow-arrow">➔</div>
+          </div>
+
+          <div class="pipeline-step-card">
+            <div class="step-badge">STAGE 04</div>
+            <div class="step-icon">🚀</div>
+            <div class="step-num count-up" id="trans-careers-count">4</div>
+            <div class="step-title">Career Paths</div>
+            <p class="step-desc">High-demand engineering roles mapped directly to your natural curiosity clusters.</p>
+            <div class="step-flow-arrow">➔</div>
+          </div>
+
+          <div class="pipeline-step-card highlight-step">
+            <div class="step-badge">STAGE 05</div>
+            <div class="step-icon">🛠️</div>
+            <div class="step-num count-up" id="trans-projects-count">3</div>
+            <div class="step-title">Projects To Build</div>
+            <p class="step-desc">Real-world production apps you can build right now using your inferred skill stack.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         VIEW 2: CINEMATIC FEED (FOCUSED REEL & INTELLIGENCE HUD)
+         ========================================================================== -->
+    <section class="universe-panel" id="view-feed" aria-label="Cinematic Feed">
+      <div class="cinematic-feed-header">
+        <div class="feed-match-banner">
+          <div class="neural-pulse-dot"></div>
+          <span class="feed-match-text" id="feed-top-match-indicator">APPLIED AI + PRODUCT BUILDING — 94% MATCH</span>
+          <span class="feed-distribution-pill" id="feed-dist-pill">Direct Interest (70%)</span>
+        </div>
+        <p class="feed-context-sub" id="feed-context-sub">
+          Why this appeared → Inferred from repeated engagement with: <strong>AI Agents + FastAPI + Startup Demos</strong>
+        </p>
+      </div>
+
+      <div class="cinematic-stage-container">
+        <!-- Floating Left Intelligence HUD Panel -->
+        <aside class="feed-left-hud">
+          <div class="hud-glass-box">
+            <div class="hud-box-header">
+              <span class="box-icon">⚡</span>
+              <h4>Live Curiosity Telemetry</h4>
+            </div>
+            <div class="live-telemetry-metrics">
+              <div class="metric-row">
+                <span class="m-label">Watch Retention:</span>
+                <span class="m-val" id="hud-retention-val">96% (High)</span>
+              </div>
+              <div class="metric-row">
+                <span class="m-label">Inferred Focus:</span>
+                <span class="m-val" id="hud-focus-val">Applied AI SaaS</span>
+              </div>
+              <div class="metric-row">
+                <span class="m-label">Novelty Balance:</span>
+                <span class="m-val">10% Exploration</span>
+              </div>
+            </div>
+            <div class="hud-divider"></div>
+            <div class="hud-mini-action">
+              <button class="mini-hud-btn" onclick="triggerSimulateScrolls()">⚡ Simulate Next Scroll</button>
+            </div>
+          </div>
+
+          <div class="hud-glass-box">
+            <div class="hud-box-header">
+              <span class="box-icon">🧬</span>
+              <h4>Tech DNA Match</h4>
+            </div>
+            <div class="dna-mini-bars" id="feed-dna-mini-bars">
+              <!-- Injected mini DNA bars -->
+            </div>
+          </div>
+        </aside>
+
+        <!-- Center Reel Card Stream -->
+        <div class="cinematic-reel-theater">
+          <div class="cinematic-reel-feed" id="cinematic-reels-container">
+            <!-- Dynamically populated Reel cards -->
+          </div>
+
+          <!-- Vertical Reel Stepper Controls -->
+          <div class="cinematic-stepper-controls">
+            <button class="stepper-arrow-btn" id="btn-stepper-prev" title="Previous Reel (Up Arrow)">▲</button>
+            <div class="stepper-indicator"><span id="stepper-curr">1</span> / <span id="stepper-total">18</span></div>
+            <button class="stepper-arrow-btn" id="btn-stepper-next" title="Next Reel (Down Arrow)">▼</button>
+          </div>
+        </div>
+
+        <!-- Floating Right Career Connection Panel -->
+        <aside class="feed-right-hud">
+          <div class="hud-glass-box">
+            <div class="hud-box-header">
+              <span class="box-icon">🚀</span>
+              <h4>Career Connection</h4>
+            </div>
+            <div class="career-connection-body" id="feed-career-conn-body">
+              <div class="career-conn-title" id="career-conn-title">AI Application Engineer</div>
+              <p class="career-conn-desc" id="career-conn-desc">This Reel teaches production orchestration needed to build commercial AI SaaS.</p>
+              <div class="career-conn-match-pill" id="career-conn-match">91% Match</div>
+            </div>
+          </div>
+
+          <div class="hud-glass-box">
+            <div class="hud-box-header">
+              <span class="box-icon">🛠️</span>
+              <h4>Project You Could Build</h4>
+            </div>
+            <div class="suggested-build-snippet">
+              <strong id="build-snippet-title">AI Study Assistant</strong>
+              <p id="build-snippet-desc">Connects LangChain, SQLite, and vector embeddings.</p>
+              <button class="btn-build-snippet" onclick="switchMainTab('build')">View Blueprint ➔</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         VIEW 3: TECH DNA & INTEREST EVOLUTION TIMELINE
+         ========================================================================== -->
+    <section class="universe-panel" id="view-dna" aria-label="Tech DNA Identity & Evolution">
+      <div class="dna-hero-header">
+        <div class="hero-chip-badge">
+          <span class="chip-spark">🧬</span>
+          <span>INFERRED COGNITIVE BUILDER IDENTITY</span>
+        </div>
+        <h1 class="dna-title">Your <span class="gradient-glow-text">Tech DNA & Evolution</span></h1>
+        <p class="dna-subtitle">
+          These aren't static quiz results. They represent algorithmic inferences computed directly from your implicit viewing behaviors, replay patterns, and bookmark habits.
+        </p>
+      </div>
+
+      <!-- MAJOR FEATURE: HOW YOUR INTERESTS EVOLVED TIMELINE -->
+      <div class="interest-evolution-wrapper glass-hud">
+        <div class="evolution-header">
+          <div class="header-with-icon">
+            <span class="section-spark">📈</span>
+            <div>
+              <h3>How Your Interests Evolved</h3>
+              <p>Tracking your curiosity transition across micro-learning sessions</p>
+            </div>
+          </div>
+          <span class="evolution-badge">Continuous Temporal Learning</span>
+        </div>
+
+        <div class="evolution-comparison-grid">
+          <!-- Baseline / 2 Weeks Ago -->
+          <div class="timeline-column baseline-col">
+            <div class="timeline-col-header">
+              <span class="timeline-tag">2 WEEKS AGO</span>
+              <h4>General Exploration</h4>
+            </div>
+            <div class="timeline-bars-list" id="evolution-past-bars">
+              <div class="evo-row">
+                <div class="evo-row-top"><span>AI (Conceptual)</span><strong>52%</strong></div>
+                <div class="evo-track"><div class="evo-fill fill-past" style="width: 52%;"></div></div>
+              </div>
+              <div class="evo-row">
+                <div class="evo-row-top"><span>Programming Syntax</span><strong>41%</strong></div>
+                <div class="evo-track"><div class="evo-fill fill-past" style="width: 41%;"></div></div>
+              </div>
+              <div class="evo-row">
+                <div class="evo-row-top"><span>Tech Startups</span><strong>25%</strong></div>
+                <div class="evo-track"><div class="evo-fill fill-past" style="width: 25%;"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transition Indicator -->
+          <div class="timeline-arrow-col">
+            <div class="evolution-morph-icon">➔</div>
+            <span class="morph-label">Synthesizing Intent</span>
+          </div>
+
+          <!-- Current Inferred State -->
+          <div class="timeline-column current-col">
+            <div class="timeline-col-header">
+              <span class="timeline-tag active-tag">TODAY (ACTIVE PROFILE)</span>
+              <h4>Applied Builder Focus</h4>
+            </div>
+            <div class="timeline-bars-list" id="evolution-current-bars">
+              <div class="evo-row">
+                <div class="evo-row-top"><span>Applied AI</span><strong class="highlight-cyan" id="evo-today-ai">91%</strong></div>
+                <div class="evo-track"><div class="evo-fill fill-cyan" id="evo-bar-today-ai" style="width: 91%;"></div></div>
+              </div>
+              <div class="evo-row">
+                <div class="evo-row-top"><span>AI Agents</span><strong class="highlight-indigo" id="evo-today-agents">84%</strong></div>
+                <div class="evo-track"><div class="evo-fill fill-indigo" id="evo-bar-today-agents" style="width: 84%;"></div></div>
+              </div>
+              <div class="evo-row">
+                <div class="evo-row-top"><span>Full Stack Systems</span><strong class="highlight-cyan" id="evo-today-prog">79%</strong></div>
+                <div class="evo-track"><div class="evo-fill fill-cyan" id="evo-bar-today-prog" style="width: 79%;"></div></div>
+              </div>
+              <div class="evo-row">
+                <div class="evo-row-top"><span>Product Building</span><strong class="highlight-amber" id="evo-today-prod">73%</strong></div>
+                <div class="evo-track"><div class="evo-fill fill-amber" id="evo-bar-today-prod" style="width: 73%;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Evolution Narrative Box -->
+        <div class="evolution-narrative-box">
+          <span class="evo-spark">✦ AI OBSERVATION:</span>
+          <blockquote id="evolution-narrative-text">
+            "Your curiosity appears to be shifting from passively watching conceptual AI content toward understanding how real AI products and agent workflows are built."
+          </blockquote>
+        </div>
+      </div>
+
+      <!-- DNA Trait Breakdown -->
+      <div class="dna-dashboard-grid" style="margin-top: 30px;">
+        <div class="dna-traits-col">
+          <div class="dna-trait-card" id="trait-builder">
+            <div class="trait-header">
+              <div class="trait-title-wrap">
+                <span class="trait-icon">🛠️</span>
+                <h3>Builder</h3>
+              </div>
+              <span class="trait-score" id="score-builder">82%</span>
+            </div>
+            <p class="trait-desc">
+              You repeatedly engage with videos showing developers building real, working projects from scratch rather than passive syntax overviews.
+            </p>
+            <div class="trait-bar-track">
+              <div class="trait-bar-fill fill-indigo" id="bar-builder" style="width: 82%;"></div>
+            </div>
+            <span class="trait-meta">Signal Strength: High (96% dwell time on demo videos)</span>
+          </div>
+
+          <div class="dna-trait-card" id="trait-solver">
+            <div class="trait-header">
+              <div class="trait-title-wrap">
+                <span class="trait-icon">🧩</span>
+                <h3>Problem Solver</h3>
+              </div>
+              <span class="trait-score" id="score-solver">88%</span>
+            </div>
+            <p class="trait-desc">
+              You engage strongly with deep technical explanations, root-cause postmortems, compiler internals, and performance optimization breakdowns.
+            </p>
+            <div class="trait-bar-track">
+              <div class="trait-bar-fill fill-cyan" id="bar-solver" style="width: 88%;"></div>
+            </div>
+            <span class="trait-meta">Signal Strength: Very High (Frequent bookmarks on DB & System Design)</span>
+          </div>
+
+          <div class="dna-trait-card" id="trait-explorer">
+            <div class="trait-header">
+              <div class="trait-title-wrap">
+                <span class="trait-icon">🧭</span>
+                <h3>Explorer</h3>
+              </div>
+              <span class="trait-score" id="score-explorer">74%</span>
+            </div>
+            <p class="trait-desc">
+              You frequently interact with unfamiliar technology frontiers (Robotics, WebGL, Cybersecurity) outside your primary programming stack.
+            </p>
+            <div class="trait-bar-track">
+              <div class="trait-bar-fill fill-amber" id="bar-explorer" style="width: 74%;"></div>
+            </div>
+            <span class="trait-meta">Signal Strength: Moderate (Engaged with 4 exploration reels)</span>
+          </div>
+
+          <div class="dna-trait-card" id="trait-creator">
+            <div class="trait-header">
+              <div class="trait-title-wrap">
+                <span class="trait-icon">🎨</span>
+                <h3>Creator</h3>
+              </div>
+              <span class="trait-score" id="score-creator">69%</span>
+            </div>
+            <p class="trait-desc">
+              You gravitate toward creative coding, UI micro-interactions, responsive CSS mechanics, and thoughtful product experience design.
+            </p>
+            <div class="trait-bar-track">
+              <div class="trait-bar-fill fill-rose" id="bar-creator" style="width: 69%;"></div>
+            </div>
+            <span class="trait-meta">Signal Strength: Solid (Saves design engineering reels)</span>
+          </div>
+        </div>
+
+        <!-- Right Side DNA Analysis & Summary Matrix -->
+        <div class="dna-visual-col">
+          <div class="dna-summary-card glass-hud">
+            <div class="summary-header">
+              <span class="hud-icon">🧠</span>
+              <h3>Neural Synthesis</h3>
+            </div>
+
+            <div class="identity-archetype-box">
+              <span class="arch-label">PRIMARY BUILDER ARCHETYPE</span>
+              <h2 class="arch-title" id="dna-archetype-title">Applied AI Product Builder</h2>
+              <p class="arch-desc" id="dna-archetype-desc">
+                Your profile indicates a rare balance of practical software engineering discipline combined with high curiosity for shipping AI-powered micro-products.
+              </p>
+            </div>
+
+            <div class="identity-curiosity-pills">
+              <div class="curiosity-pill-item">
+                <span class="pill-type">CURRENT CURIOSITY</span>
+                <span class="pill-val" id="dna-curr-curiosity">AI Agents & Local LLMs</span>
+              </div>
+              <div class="curiosity-pill-item">
+                <span class="pill-type">EMERGING CURIOSITY</span>
+                <span class="pill-val" id="dna-emerg-curiosity">Cloud Edge & Microservices</span>
+              </div>
+              <div class="curiosity-pill-item">
+                <span class="pill-type">RECOMMENDED DIRECTION</span>
+                <span class="pill-val" id="dna-rec-direction">Full Stack AI SaaS</span>
+              </div>
+            </div>
+
+            <div class="dna-cta-row">
+              <button class="action-pill-btn primary" onclick="switchMainTab('build')">
+                <span>View What You Could Build</span>
+                <span>➔</span>
+              </button>
+              <button class="action-pill-btn secondary" onclick="triggerSimulateScrolls()">
+                <span>Simulate DNA Evolution</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         VIEW 4: "WHAT COULD YOU BUILD NEXT?" (PROJECT DISCOVERY ENGINE)
+         ========================================================================== -->
+    <section class="universe-panel" id="view-build" aria-label="What You Might Build">
+      <div class="build-hero-header">
+        <div class="hero-chip-badge">
+          <span class="chip-spark">🛠️</span>
+          <span>SCROLL-TO-PROJECT BLUEPRINTS</span>
+        </div>
+        <h1 class="build-title">What could you <span class="gradient-glow-text">build next?</span></h1>
+        <p class="build-subtitle">
+          We connected the dots between the technology videos you watch and actionable portfolio projects you can build right now.
+        </p>
+      </div>
+
+      <div class="project-cards-grid" id="project-blueprints-grid">
+        <!-- Dynamic project blueprints injected by script.js -->
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         VIEW 5: "CAREER DISCOVERY" (ORBITAL CAREER GRAVITY MAP)
+         ========================================================================== -->
+    <section class="universe-panel" id="view-career" aria-label="Career Discovery">
+      <div class="career-hero-header">
+        <div class="hero-chip-badge">
+          <span class="chip-spark">🪐</span>
+          <span>ORBITAL CAREER DISCOVERY</span>
+        </div>
+        <h1 class="career-title">Where could these interests <span class="gradient-glow-text">take you?</span></h1>
+        <p class="career-subtitle">
+          Every career path forms a complete trajectory: <strong>Reel → Interest → Career → Project</strong>.
+        </p>
+      </div>
+
+      <div class="career-gravity-stage">
+        <!-- Interactive Canvas Orbital Stage -->
+        <div class="orbital-canvas-wrapper">
+          <canvas id="careerGravityCanvas" width="900" height="540" aria-label="Career gravity orbital system"></canvas>
+          <div class="gravity-center-pill">
+            <span>YOU</span>
+          </div>
+        </div>
+
+        <!-- Career Pathway Cards with Complete Trajectory -->
+        <div class="career-trajectory-cards" id="career-planets-grid">
+          <!-- Injected career cards with complete 4-step path -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         VIEW 6: THE TECHNOLOGY GALAXY & SEARCH (EXPLORE)
+         ========================================================================== -->
+    <section class="universe-panel" id="view-galaxy" aria-label="Technology Galaxy & Search">
+      <div class="galaxy-hero-header">
+        <div class="hero-chip-badge">
+          <span class="chip-spark">🔭</span>
+          <span>TECHNOLOGY GALAXY</span>
+        </div>
+        <h1 class="galaxy-title">Explore the <span class="gradient-glow-text">Technology Galaxy</span></h1>
+        <p class="galaxy-subtitle">Click any planetary domain or search conceptually across the learning graph.</p>
+
+        <!-- Conceptual Search Input -->
+        <div class="galaxy-search-bar">
+          <div class="search-field-wrap">
+            <span class="search-glyph">🔍</span>
+            <input type="text" id="galaxy-search-input" placeholder="Search technologies, skills, or careers (e.g. 'AI development', 'cloud servers', 'ethical hacking')..." autocomplete="off">
+            <button class="clear-search-glyph" id="btn-clear-galaxy-search" style="display: none;">✕</button>
+          </div>
+          <div class="galaxy-search-shortcuts">
+            <span>Popular Concepts:</span>
+            <button class="galaxy-tag-btn" data-query="AI development">AI development</button>
+            <button class="galaxy-tag-btn" data-query="Full stack web">Full stack web</button>
+            <button class="galaxy-tag-btn" data-query="Cybersecurity">Cybersecurity</button>
+            <button class="galaxy-tag-btn" data-query="AI SaaS startups">AI SaaS startups</button>
+            <button class="galaxy-tag-btn" data-query="Robotics">Robotics</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Planetary Domain Grid -->
+      <div class="galaxy-planets-showcase" id="galaxy-planets-container">
+        <!-- Dynamically injected planets -->
+      </div>
+
+      <!-- Filtered Galaxy Reels Grid -->
+      <div class="galaxy-results-section">
+        <div class="galaxy-results-header">
+          <h3 id="galaxy-results-title">Featured Galaxy Explorations</h3>
+          <span class="badge-subtle" id="galaxy-results-count">18 reels ready</span>
+        </div>
+        <div class="galaxy-reels-grid" id="galaxy-reels-grid">
+          <!-- Dynamically populated galaxy cards -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================================================
+       MODAL 1: ANIMATED EVIDENCE-BASED AI REASONING TRAIL ("Why this Reel?")
+       ========================================================================== -->
+  <dialog class="custom-hud-modal" id="modal-ai-reasoning" aria-labelledby="reasoning-modal-title">
+    <div class="hud-modal-backdrop" onclick="closeReasoningModal()"></div>
+    <div class="hud-modal-dialog glass-hud">
+      <div class="hud-modal-header">
+        <div class="header-icon-group">
+          <span class="spark-glyph">✦</span>
+          <h2 id="reasoning-modal-title">AI Reasoning Trail</h2>
+        </div>
+        <button class="hud-modal-close" onclick="closeReasoningModal()" aria-label="Close">✕</button>
+      </div>
+
+      <div class="hud-modal-body">
+        <div class="trail-intro-box">
+          <h4 id="trail-reel-title">I Built an AI Agent That Manages My Tasks</h4>
+          <p id="trail-reel-context">Here is the exact step-by-step telemetry cascade that led our recommendation engine to surface this Reel for you.</p>
+        </div>
+
+        <!-- 4 Key Factor Metrics Grid -->
+        <div class="trail-scores-grid">
+          <div class="trail-score-box">
+            <span class="score-label">Interest Match</span>
+            <strong class="score-num highlight-cyan" id="trail-match-score">94%</strong>
+          </div>
+          <div class="trail-score-box">
+            <span class="score-label">Predicted Engagement</span>
+            <strong class="score-num highlight-amber" id="trail-eng-score">91%</strong>
+          </div>
+          <div class="trail-score-box">
+            <span class="score-label">Learning Value</span>
+            <strong class="score-num highlight-cyan" id="trail-edu-score">89%</strong>
+          </div>
+          <div class="trail-score-box">
+            <span class="score-label">Career Relevance</span>
+            <strong class="score-num highlight-emerald" id="trail-career-score">93%</strong>
+          </div>
+        </div>
+
+        <!-- Animated Step-by-Step Reasoning Tree -->
+        <div class="reasoning-trail-cascade" id="reasoning-trail-cascade">
+          <!-- Injected reasoning steps -->
+        </div>
+
+        <div class="trail-confidence-footer">
+          <div class="confidence-info">
+            <span class="conf-label">Recommendation Archetype:</span>
+            <span class="rec-type-badge direct" id="trail-rec-type">Direct Interest (70%)</span>
+          </div>
+          <div class="confidence-info">
+            <span class="conf-label">Confidence:</span>
+            <strong class="conf-val" id="trail-conf-val">High (94%)</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==========================================================================
+       MODAL 2: PROJECT BLUEPRINT ROADMAP MODAL
+       ========================================================================== -->
+  <dialog class="custom-hud-modal" id="modal-project-blueprint" aria-labelledby="blueprint-modal-title">
+    <div class="hud-modal-backdrop" onclick="closeBlueprintModal()"></div>
+    <div class="hud-modal-dialog glass-hud">
+      <div class="hud-modal-header">
+        <div class="header-icon-group">
+          <span class="spark-glyph">🛠️</span>
+          <h2 id="blueprint-modal-title">Project Build Blueprint</h2>
+        </div>
+        <button class="hud-modal-close" onclick="closeBlueprintModal()" aria-label="Close">✕</button>
+      </div>
+
+      <div class="hud-modal-body" id="blueprint-modal-body">
+        <!-- Injected project blueprint details -->
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==========================================================================
+       MODAL 3: COMMENTS & COMMUNITY DISCUSSION DRAWER
+       ========================================================================== -->
+  <dialog class="custom-hud-modal" id="modal-comments" aria-labelledby="comments-title">
+    <div class="hud-modal-backdrop" onclick="closeCommentsModal()"></div>
+    <div class="hud-modal-dialog comments-hud glass-hud">
+      <div class="hud-modal-header">
+        <div class="header-icon-group">
+          <span class="spark-glyph">💬</span>
+          <h2 id="comments-title">Discussion & Insights (<span id="comments-count-pill">8</span>)</h2>
+        </div>
+        <button class="hud-modal-close" onclick="closeCommentsModal()" aria-label="Close">✕</button>
+      </div>
+
+      <div class="comments-stream" id="comments-stream-list">
+        <!-- Injected comments -->
+      </div>
+
+      <div class="comments-input-bar">
+        <input type="text" id="comment-text-input" placeholder="Add your question or share a build insight..." autocomplete="off">
+        <button class="comment-post-btn" id="btn-post-comment">Post ➔</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==========================================================================
+       DRAWER 4: "AI MEMORY: WHAT YOUR FEED LEARNED ABOUT YOU"
+       ========================================================================== -->
+  <aside class="ai-memory-drawer glass-hud" id="ai-memory-drawer" aria-label="AI Memory Observations">
+    <div class="memory-drawer-header">
+      <div class="header-icon-group">
+        <span class="spark-glyph">🧠</span>
+        <h3>What Your Feed Learned About You</h3>
+      </div>
+      <button class="memory-close-btn" onclick="closeAIMemoryDrawer()">✕</button>
+    </div>
+
+    <p class="memory-intro">Active behavioral reflections synthesized from your micro-learning telemetry:</p>
+
+    <div class="memory-cards-stream" id="memory-cards-container">
+      <!-- Dynamically generated behavioral observations -->
+    </div>
+
+    <div class="memory-drawer-footer">
+      <button class="action-pill-btn primary" style="width: 100%;" onclick="triggerSimulateScrolls()">
+        <span>Simulate Next Learning Loop</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Toast Notification Center -->
+  <div class="toast-hub" id="toast-hub" aria-live="polite"></div>
+
+  <!-- Floating Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-dock" aria-label="Mobile Navigation">
+    <button class="dock-btn active" data-tab="constellation" onclick="switchMainTab('constellation')">
+      <span class="dock-icon">✨</span>
+      <span>Universe</span>
+    </button>
+    <button class="dock-btn" data-tab="feed" onclick="switchMainTab('feed')">
+      <span class="dock-icon">🎬</span>
+      <span>Feed</span>
+    </button>
+    <button class="dock-btn" data-tab="dna" onclick="switchMainTab('dna')">
+      <span class="dock-icon">🧬</span>
+      <span>Evolution</span>
+    </button>
+    <button class="dock-btn" data-tab="build" onclick="switchMainTab('build')">
+      <span class="dock-icon">🛠️</span>
+      <span>Build</span>
+    </button>
+    <button class="dock-btn" data-tab="career" onclick="switchMainTab('career')">
+      <span class="dock-icon">🚀</span>
+      <span>Career</span>
+    </button>
+    <button class="dock-btn" data-tab="galaxy" onclick="switchMainTab('galaxy')">
+      <span class="dock-icon">🪐</span>
+      <span>Galaxy</span>
+    </button>
+  </nav>
+
+  <script src="script.js"></script>
+</body>
+</html>
